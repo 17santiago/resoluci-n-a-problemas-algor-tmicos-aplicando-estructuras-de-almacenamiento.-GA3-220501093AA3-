@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Edades Grupo</title>
+</head>
+<body>
+  <h2>Programa de Edades</h2>
+  <button onclick="procesarEdades()">Ingresar edades</button>
+  <div id="resultado" style="margin-top:20px; font-family:Arial;"></div>
+
+  <script>
+    function procesarEdades() {
+      let edades = [];
+      let cantidad = 10;
+
+      for (let i = 0; i < cantidad; i++) {
+        let edad;
+        do {
+          edad = parseInt(prompt(`Ingrese la edad de la persona ${i + 1} (1 - 120):`), 10);
+          if (isNaN(edad) || edad < 1 || edad > 120) {
+            alert("❌ Valor inválido. Ingrese un número entre 1 y 120.");
+          }
+        } while (isNaN(edad) || edad < 1 || edad > 120);
+
+        edades.push(edad);
+      }
+
+      // Cálculos
+      let menores = edades.filter(e => e < 18).length;
+      let mayores = edades.filter(e => e >= 18).length;
+      let adultosMayores = edades.filter(e => e >= 60).length;
+      let edadMin = Math.min(...edades);
+      let edadMax = Math.max(...edades);
+      let promedio = edades.reduce((a, b) => a + b, 0) / edades.length;
+
+      // Mostrar resultados
+      document.getElementById("resultado").innerHTML = `
+        <p><strong>Total personas:</strong> ${edades.length}</p>
+        <p><strong>Menores de edad:</strong> ${menores}</p>
+        <p><strong>Mayores de edad:</strong> ${mayores}</p>
+        <p><strong>Adultos mayores (≥ 60):</strong> ${adultosMayores}</p>
+        <p><strong>Edad más baja:</strong> ${edadMin}</p>
+        <p><strong>Edad más alta:</strong> ${edadMax}</p>
+        <p><strong>Promedio de edades:</strong> ${promedio.toFixed(2)}</p>
+      `;
+    }
+  </script>
+</body>
+</html>

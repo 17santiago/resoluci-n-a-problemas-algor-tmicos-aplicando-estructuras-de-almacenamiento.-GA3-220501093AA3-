@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mezcla de Vectores</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    input { width: 50px; margin: 5px; text-align: center; }
+    button { margin-top: 15px; padding: 8px 15px; cursor: pointer; }
+    .resultado { margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Mezcla de dos vectores ordenados ascendentemente</h2>
+  
+  <p>Ingrese el primer vector (5 números en orden ascendente):</p>
+  <div id="vector1">
+    <input type="number" id="v1_0">
+    <input type="number" id="v1_1">
+    <input type="number" id="v1_2">
+    <input type="number" id="v1_3">
+    <input type="number" id="v1_4">
+  </div>
+  
+  <p>Ingrese el segundo vector (5 números en orden ascendente):</p>
+  <div id="vector2">
+    <input type="number" id="v2_0">
+    <input type="number" id="v2_1">
+    <input type="number" id="v2_2">
+    <input type="number" id="v2_3">
+    <input type="number" id="v2_4">
+  </div>
+  
+  <button onclick="mezclarVectores()">Mezclar</button>
+  
+  <div class="resultado" id="resultado"></div>
+  
+  <script>
+    function leerVector(prefix) {
+      let arr = [];
+      for (let i = 0; i < 5; i++) {
+        let val = parseInt(document.getElementById(prefix + i).value);
+        if (isNaN(val)) {
+          alert("Todos los campos deben tener un número.");
+          return null;
+        }
+        arr.push(val);
+      }
+      // Validar ascendente
+      for (let i = 1; i < arr.length; i++) {
+        if (arr[i] < arr[i - 1]) {
+          alert("El vector debe estar en orden ascendente.");
+          return null;
+        }
+      }
+      return arr;
+    }
+
+    function mezclarVectores() {
+      let v1 = leerVector("v1_");
+      let v2 = leerVector("v2_");
+      if (v1 === null || v2 === null) return;
+
+      let resultado = [];
+      let i = 0, j = 0;
+
+      // Algoritmo de mezcla (como en mergesort)
+      while (i < v1.length && j < v2.length) {
+        if (v1[i] <= v2[j]) {
+          resultado.push(v1[i]);
+          i++;
+        } else {
+          resultado.push(v2[j]);
+          j++;
+        }
+      }
+
+      // Agregar lo que quede
+      while (i < v1.length) resultado.push(v1[i++]);
+      while (j < v2.length) resultado.push(v2[j++]);
+
+      document.getElementById("resultado").innerText =
+        "Resultado: " + resultado.join(" ");
+    }
+  </script>
+</body>
+</html>

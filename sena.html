@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Figuras Planas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .calculator {
+            padding: 30px;
+        }
+
+        .figure-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .figure-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .figure-btn:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .figure-btn.active {
+            background: #4facfe;
+            color: white;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .operation-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .operation-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .area-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .area-btn:hover {
+            background: #218838;
+        }
+
+        .perimetro-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .perimetro-btn:hover {
+            background: #c82333;
+        }
+
+        .result-section {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #0056b3;
+        }
+
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .figure-image {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .figure-image img {
+            max-width: 200px;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .figure-selector {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .operation-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📐 Calculadora de Figuras Planas</h1>
+            <p class="subtitle">Calcula áreas y perímetros de forma fácil</p>
+        </header>
+
+        <div class="calculator">
+            <div class="figure-selector">
+                <button class="figure-btn" onclick="selectFigure('triangulo')">🔺 Triángulo</button>
+                <button class="figure-btn" onclick="selectFigure('rectangulo')">⬜ Rectángulo</button>
+                <button class="figure-btn" onclick="selectFigure('cuadrado')">◼️ Cuadrado</button>
+                <button class="figure-btn" onclick="selectFigure('circulo')">🔵 Círculo</button>
+            </div>
+
+            <div class="figure-image" id="figureImage">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2YwZjBmMCIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIiBmaWxsPSIjNjY2Ij5TZWxlY2Npb25hIHVuYSBmaWd1cmE8L3RleHQ+PC9zdmc+" alt="Figura geométrica">
+            </div>
+
+            <div class="input-section" id="inputSection">
+                <p style="text-align: center; color: #666;">Selecciona una figura para comenzar</p>
+            </div>
+
+            <div class="operation-buttons">
+                <button class="operation-btn area-btn" onclick="calculate('area')">📏 Calcular Área</button>
+                <button class="operation-btn perimetro-btn" onclick="calculate('perimetro')">📐 Calcular Perímetro</button>
+            </div>
+
+            <div class="result-section">
+                <div class="result" id="result">Esperando cálculo...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        let selectedFigure = null;
+        const figureImages = {
+            triangulo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cG9seWdvbiBwb2ludHM9IjEwMCwzMCAxNzAsMTcwIDMwLDE3MCIgZmlsbD0iI2UzZjNmZiIgc3Ryb2tlPSIjNGZhY2ZlIiBzdHJva2Utd2lkdGg9IjMiLz48L3N2Zz4=',
+            rectangulo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB4PSIzMCIgeT0iNTAiIHdpZHRoPSIxNDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjBmOGZmIiBzdHJva2U9IiM0ZmFjZmUiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==',
+            cuadrado: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB4PSI1MCIgeT0iNTAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZmZmMmYwIiBzdHJva2U9IiM0ZmFjZmUiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==',
+            circulo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjcwIiBmaWxsPSIjZmZlMmUyIiBzdHJva2U9IiM0ZmFjZmUiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg=='
+        };
+
+        function selectFigure(figure) {
+            selectedFigure = figure;
+            
+            // Actualizar botones activos
+            document.querySelectorAll('.figure-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Actualizar imagen
+            document.getElementById('figureImage').innerHTML = 
+                `<img src="${figureImages[figure]}" alt="${figure}">`;
+            
+            // Mostrar inputs correspondientes
+            updateInputSection();
+        }
+
+        function updateInputSection() {
+            const inputSection = document.getElementById('inputSection');
+            
+            switch(selectedFigure) {
+                case 'triangulo':
+                    inputSection.innerHTML = `
+                        <div class="input-group">
+                            <label for="base">Base:</label>
+                            <input type="number" id="base" placeholder="Ingresa la base" step="0.1" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="altura">Altura (para área):</label>
+                            <input type="number" id="altura" placeholder="Ingresa la altura" step="0.1" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="lado1">Lado 1 (para perímetro):</label>
+                            <input type="number" id="lado1" placeholder="Lado 1" step="0.1" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="lado2">Lado 2:</label>
+                            <input type="number" id="lado2" placeholder="Lado 2" step="0.1" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="lado3">Lado 3:</label>
+                            <input type="number" id="lado3" placeholder="Lado 3" step="0.1" min="0">
+                        </div>
+                    `;
+                    break;
+                
+                case 'rectangulo':
+                    inputSection.innerHTML = `
+                        <div class="input-group">
+                            <label for="base">Base:</label>
+                            <input type="number" id="base" placeholder="Ingresa la base" step="0.1" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="altura">Altura:</label>
+                            <input type="number" id="altura" placeholder="Ingresa la altura" step="0.1" min="0">
+                        </div>
+                    `;
+                    break;
+                
+                case 'cuadrado':
+                    inputSection.innerHTML = `
+                        <div class="input-group">
+                            <label for="lado">Lado:</label>
+                            <input type="number" id="lado" placeholder="Ingresa el lado" step="0.1" min="0">
+                        </div>
+                    `;
+                    break;
+                
+                case 'circulo':
+                    inputSection.innerHTML = `
+                        <div class="input-group">
+                            <label for="radio">Radio:</label>
+                            <input type="number" id="radio" placeholder="Ingresa el radio" step="0.1" min="0">
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        function calculate(operation) {
+            if (!selectedFigure) {
+                showResult('Por favor, selecciona una figura primero', true);
+                return;
+            }
+
+            try {
+                let resultado;
+                
+                switch(selectedFigure) {
+                    case 'triangulo':
+                        if (operation === 'area') {
+                            const base = parseFloat(document.getElementById('base').value);
+                            const altura = parseFloat(document.getElementById('altura').value);
+                            if (!base || !altura) throw new Error('Ingresa base y altura válidos');
+                            resultado = (base * altura) / 2;
+                            showResult(`Área del triángulo: ${resultado.toFixed(2)} unidades²`);
+                        } else {
+                            const lado1 = parseFloat(document.getElementById('lado1').value);
+                            const lado2 = parseFloat(document.getElementById('lado2').value);
+                            const lado3 = parseFloat(document.getElementById('lado3').value);
+                            if (!lado1 || !lado2 || !lado3) throw new Error('Ingresa los 3 lados válidos');
+                            resultado = lado1 + lado2 + lado3;
+                            showResult(`Perímetro del triángulo: ${resultado.toFixed(2)} unidades`);
+                        }
+                        break;
+                    
+                    case 'rectangulo':
+                        const base = parseFloat(document.getElementById('base').value);
+                        const altura = parseFloat(document.getElementById('altura').value);
+                        if (!base || !altura) throw new Error('Ingresa base y altura válidos');
+                        
+                        if (operation === 'area') {
+                            resultado = base * altura;
+                            showResult(`Área del rectángulo: ${resultado.toFixed(2)} unidades²`);
+                        } else {
+                            resultado = 2 * (base + altura);
+                            showResult(`Perímetro del rectángulo: ${resultado.toFixed(2)} unidades`);
+                        }
+                        break;
+                    
+                    case 'cuadrado':
+                        const lado = parseFloat(document.getElementById('lado').value);
+                        if (!lado) throw new Error('Ingresa un lado válido');
+                        
+                        if (operation === 'area') {
+                            resultado = lado * lado;
+                            showResult(`Área del cuadrado: ${resultado.toFixed(2)} unidades²`);
+                        } else {
+                            resultado = 4 * lado;
+                            showResult(`Perímetro del cuadrado: ${resultado.toFixed(2)} unidades`);
+                        }
+                        break;
+                    
+                    case 'circulo':
+                        const radio = parseFloat(document.getElementById('radio').value);
+                        if (!radio) throw new Error('Ingresa un radio válido');
+                        
+                        if (operation === 'area') {
+                            resultado = Math.PI * radio * radio;
+                            showResult(`Área del círculo: ${resultado.toFixed(2)} unidades²`);
+                        } else {
+                            resultado = 2 * Math.PI * radio;
+                            showResult(`Perímetro del círculo: ${resultado.toFixed(2)} unidades`);
+                        }
+                        break;
+                }
+                
+            } catch (error) {
+                showResult(error.message, true);
+            }
+        }
+
+        function showResult(message, isError = false) {
+            const resultElement = document.getElementById('result');
+            resultElement.innerHTML = message;
+            resultElement.className = isError ? 'result error' : 'result';
+            
+            if (!isError) {
+                resultElement.innerHTML += '<br><small>¡Cálculo exitoso! 🎉</small>';
+            }
+        }
+
+        // Inicializar primer botón como activo
+        window.onload = function() {
+            selectFigure('triangulo');
+            document.querySelector('.figure-btn').click();
+        };
+    </script>
+</body>
+</html>

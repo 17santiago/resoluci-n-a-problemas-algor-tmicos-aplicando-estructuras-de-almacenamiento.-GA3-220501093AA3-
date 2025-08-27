@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Encuesta Musical - Emisora</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { font-family: system-ui, Arial, sans-serif; }
+    body { margin: 24px; }
+    h1 { margin: 0 0 12px; font-size: 1.4rem; }
+    h2 { margin: 24px 0 8px; font-size: 1.1rem; }
+    .menu { display: flex; gap: 8px; margin-bottom: 16px; }
+    .menu button { padding: 8px 12px; cursor: pointer; border-radius: 8px; border: 1px solid #ccc; background: #f7f7f7; }
+    .panel { display: none; padding: 16px; border: 1px solid #e2e2e2; border-radius: 12px; background: #fff; }
+    .panel.active { display: block; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    label { display: grid; gap: 6px; font-size: .95rem; }
+    input, select { padding: 8px; border: 1px solid #ccc; border-radius: 8px; }
+    .songs { border-top: 1px dashed #ddd; padding-top: 12px; margin-top: 4px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hint { color: #666; font-size: .9rem; }
+    .actions { margin-top: 8px; }
+    .actions button { padding: 10px 14px; border-radius: 10px; border: none; background: #1a73e8; color: #fff; cursor: pointer; }
+    .actions button.secondary { background: #6b7280; }
+    .status { margin-top: 10px; font-size: .95rem; }
+    .ok { color: #066e2c; }
+    .err { color: #b00020; }
+    .card { border: 1px solid #eee; border-radius: 12px; padding: 12px; background: #fafafa; }
+    .small { font-size: .9rem; color: #444; }
+  </style>
+</head>
+<body>
+  <h1>Encuesta Musical – Emisora</h1>
+  <p class="small">Capacidad máxima: <strong>6 personas</strong>. Guarda en tu navegador (localStorage).</p>
+
+  <!-- Menú -->
+  <div class="menu">
+    <button type="button" id="btnAgregar">a) Agregar persona</button>
+    <button type="button" id="btnMostrar">b) Mostrar por posición</button>
+  </div>
+
+  <!-- Panel Agregar -->
+  <section id="panelAgregar" class="panel active">
+    <h2>a) Agregar una persona</h2>
+    <form id="formPersona" autocomplete="on">
+      <label>
+        Nombre completo
+        <input name="nombre" required placeholder="Nombre y apellidos" />
+      </label>
+      <label>
+        Cédula
+        <input name="cedula" required placeholder="Ej: 1012345678" />
+
+      </label>
+      <label>
+        Fecha de nacimiento
+        <input type="date" name="fechaNacimiento" required />
+      </label>
+      <label>
+        Correo electrónico
+        <input type="email" name="email" required placeholder="ejemplo@correo.com" />
+      </label>
+      <label>
+        Ciudad de residencia
+        <input name="ciudadResidencia" required placeholder="Ej: Bogotá" />
+      </label>
+      <label>
+        Ciudad de origen
+        <input name="ciudadOrigen" required placeholder="Ej: Medellín" />
+      </label>
+
+      <div class="full songs">
+        <strong>Canciones favoritas (hasta 3)</strong>
+        <div class="hint">Completa artista y título. Puedes dejar filas vacías si no usas las 3.</div>
+        <div class="row">
+          <input name="artista1" placeholder="Artista 1" />
+          <input name="titulo1" placeholder="Título 1" />
+        </div>
+        <div class="row">
+          <input name="artista2" placeholder="Artista 2" />
+          <input name="titulo2" placeholder="Título 2" />
+        </div>
+        <div class="row">
+          <input name="artista3" placeholder="Artista 3" />
+          <input name="titulo3" placeholder="Título 3" />
+        </div>
+      </div>
+
+      <div class="full actions">
+        <button type="submit">Guardar persona</button>
+        <button type="button" id="btnLimpiar" class="secondary">Limpiar formulario</button>
+      </div>
+      <div id="statusAgregar" class="status"></div>
+    </form>
+  </section>
+
+  <!-- Panel Mostrar -->
+  <section id="panelMostrar" class="panel">
+    <h2>b) Mostrar información por posición en el vector</h2>
+    <div class="card">
+      <label>
+        Posición (1 a 6)
+        <input id="posicion" type="number" min="1" max="6" placeholder="Ej: 1" />
+      </label>
+      <div class="actions">
+        <button type="button" id="btnBuscar">Mostrar</button>
+      </div>
+      <div id="statusMostrar" class="status"></div>
+      <div id="resultado"></div>
+    </div>
+  </section>
+
+  <script src="../Guia 3/app.js"></script>
+</body>
+</html>
